@@ -2,8 +2,14 @@ name = "blackout-monitor"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 assets = { directory = "./public" }
+workers_dev = true
+preview_urls = false
+routes = [
+  { pattern = "nauky77.com", custom_domain = true },
+  { pattern = "www.nauky77.com", custom_domain = true },
+]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "blackout-monitor"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "ae2a0f63-a1e9-4d42-be8b-ba1ca2d8f78f"
