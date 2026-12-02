@@ -2,6 +2,12 @@ name = "blackout-monitor"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 assets = { directory = "./public" }
+workers_dev = true
+preview_urls = false
+routes = [
+  { pattern = "<website>", custom_domain = true },
+  { pattern = "www.<website>", custom_domain = true },
+]
 
 [[d1_databases]]
 binding = "DB"
