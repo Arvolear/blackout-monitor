@@ -2,10 +2,22 @@
 
 Home power status page. An ESP32 on an ISP line that goes down during outages sends heartbeats to a Cloudflare Worker.
 
-## Worker
+## Local
 
 ```sh
 cd worker
 npm install
+echo BEAT_TOKEN=dev > .dev.vars
+npm run db:migrate
 npm run dev
+BEAT_TOKEN=dev ./scripts/fake-sensor.sh
+```
+
+## Deploy
+
+```sh
+npx wrangler d1 create blackout-monitor  # copy database_id into wrangler.toml
+npx wrangler d1 migrations apply DB --remote
+npx wrangler secret put BEAT_TOKEN
+npm run deploy
 ```
