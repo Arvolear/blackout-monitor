@@ -1,6 +1,6 @@
-# blackout-monitor
+# Blackout monitor
 
-Home power status page. An ESP32 on an ISP line that goes down during outages sends heartbeats to a Cloudflare Worker.
+Home power status page. An ESP32 on an ISP (copper) line that goes down during outages. ESP32 sends heartbeats to a Cloudflare Worker when the internet is up.
 
 ## Local
 
@@ -32,3 +32,7 @@ cp src/config.example.h src/config.h  # fill in Wi-Fi, URL and token
 pio run -t upload
 pio device monitor
 ```
+
+## License
+
+Available under [MIT License](LICENSE).
