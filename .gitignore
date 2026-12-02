@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+.dev.vars
+.pio/
+firmware/src/config.h
