@@ -1,0 +1,148 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f4f3ef;
+  --card: #ffffff;
+  --text: #1d1d1b;
+  --muted: #6d6c66;
+  --on: #f5c400;
+  --off: #3a414c;
+  --track: #e6e4de;
+  --grid: rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111214;
+    --card: #1b1c1f;
+    --text: #f2f1ed;
+    --muted: #9b9a94;
+    --off: #4b5361;
+    --track: #26282c;
+    --grid: rgb(255 255 255 / 0.12);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.status {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 40px 16px;
+  border-radius: 20px;
+  background: var(--card);
+  text-align: center;
+}
+
+[data-state="on"] .status {
+  background: var(--on);
+  color: #1d1d1b;
+}
+
+[data-state="off"] .status {
+  background: #22262c;
+  color: #f2f1ed;
+}
+
+.lamp {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--track);
+}
+
+[data-state="on"] .lamp {
+  background: #fffbe6;
+  box-shadow: 0 0 48px 12px #fff3b0;
+}
+
+[data-state="off"] .lamp {
+  background: #3a414c;
+}
+
+h1 {
+  font-size: clamp(32px, 9vw, 48px);
+  line-height: 1.1;
+}
+
+#duration {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+#since {
+  opacity: 0.75;
+}
+
+.card {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.muted {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.chart {
+  display: grid;
+  gap: 6px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.row svg {
+  width: 100%;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.row .on {
+  fill: var(--on);
+}
+
+.row .off {
+  fill: var(--off);
+}
+
+.row line {
+  stroke: var(--grid);
+  vector-effect: non-scaling-stroke;
+}
+
+.axis div {
+  display: flex;
+  justify-content: space-between;
+}

@@ -1,5 +1,5 @@
 import { periodsSince, recordBeat } from "./db";
-import { status } from "./periods";
+import { forecast, status } from "./periods";
 
 interface Env {
   DB: D1Database;
@@ -28,5 +28,5 @@ async function beat(request: Request, env: Env) {
 async function state(env: Env) {
   const now = Date.now();
   const periods = await periodsSince(env.DB, now - HISTORY);
-  return Response.json({ now, ...status(periods, now), periods });
+  return Response.json({ now, ...status(periods, now), periods, forecast: forecast(periods, now) });
 }

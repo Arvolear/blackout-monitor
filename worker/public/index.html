@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Світло</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body data-state="unknown">
+    <main>
+      <section class="status">
+        <div class="lamp"></div>
+        <h1 id="title">Завантаження…</h1>
+        <p id="duration"></p>
+        <p id="since"></p>
+      </section>
+      <p id="forecast" class="card" hidden></p>
+      <section class="card">
+        <h2>Останні 7 днів</h2>
+        <div id="chart" class="chart"></div>
+        <p id="total" class="muted"></p>
+      </section>
+    </main>
+  </body>
+</html>

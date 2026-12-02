@@ -9,6 +9,7 @@ cd worker
 npm install
 echo BEAT_TOKEN=dev > .dev.vars
 npm run db:migrate
+npm run db:seed  # optional fake history
 npm run dev
 BEAT_TOKEN=dev ./scripts/fake-sensor.sh
 ```
