@@ -22,3 +22,13 @@ npx wrangler d1 migrations apply DB --remote
 npx wrangler secret put BEAT_TOKEN
 npm run deploy
 ```
+
+## Firmware
+
+```sh
+brew install platformio
+cd firmware
+cp src/config.example.h src/config.h  # fill in Wi-Fi, URL and token
+pio run -t upload
+pio device monitor
+```
