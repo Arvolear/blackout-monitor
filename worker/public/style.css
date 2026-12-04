@@ -42,6 +42,7 @@ main {
 }
 
 .status {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -90,6 +91,29 @@ h1 {
 
 #since {
   opacity: 0.75;
+}
+
+.updated {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.08);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+[data-state="off"] .updated {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.updated:disabled {
+  cursor: progress;
 }
 
 .card {
