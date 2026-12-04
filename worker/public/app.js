@@ -54,30 +54,38 @@ function bar(className, from, to, dayStart) {
   return `<rect class="${className}" x="${(from - dayStart) / MINUTE}" width="${(to - from) / MINUTE}" height="1" />`;
 }
 
-function renderChart({ now, periods }) {
+const AXIS = `<div class="row axis"><span></span><div>${[0, 6, 12, 18, 24].map((h) => `<span>${h}</span>`).join("")}</div></div>`;
+const GRID = [6, 12, 18].map((h) => `<line x1="${h * 60}" x2="${h * 60}" y1="0" y2="1" />`).join("");
+
+function dayRow({ now, periods }, daysAgo) {
   const dataStart = periods[0]?.start ?? now;
-  const rows = [];
+  const dayStart = startOfDay(now, daysAgo);
+  const dayEnd = startOfDay(now, daysAgo - 1);
+  const width = (dayEnd - dayStart) / MINUTE;
+  const known = bar("off", Math.max(dayStart, dataStart), Math.min(dayEnd, now), dayStart);
+  const on = periods.map((p) => bar("on", Math.max(dayStart, p.start), Math.min(dayEnd, p.end), dayStart)).join("");
 
-  for (let i = 0; i < 7; i++) {
-    const dayStart = startOfDay(now, i);
-    const dayEnd = startOfDay(now, i - 1);
-    const width = (dayEnd - dayStart) / MINUTE;
-    const known = bar("off", Math.max(dayStart, dataStart), Math.min(dayEnd, now), dayStart);
-    const on = periods.map((p) => bar("on", Math.max(dayStart, p.start), Math.min(dayEnd, p.end), dayStart)).join("");
-    const grid = [6, 12, 18].map((h) => `<line x1="${h * 60}" x2="${h * 60}" y1="0" y2="1" />`).join("");
+  return `
+    <div class="row">
+      <span>${weekday.format(dayStart)} ${date.format(dayStart)}</span>
+      <svg viewBox="0 0 ${width} 1" preserveAspectRatio="none">${known}${on}${GRID}</svg>
+    </div>`;
+}
 
-    rows.push(`
-      <div class="row">
-        <span>${weekday.format(dayStart)} ${date.format(dayStart)}</span>
-        <svg viewBox="0 0 ${width} 1" preserveAspectRatio="none">${known}${on}${grid}</svg>
-      </div>`);
-  }
+function offTime({ now, periods }, from, to) {
+  const start = Math.max(from, periods[0]?.start ?? now);
+  const end = Math.min(to, now);
+  return Math.max(0, end - start - onTime(periods, start, end));
+}
 
-  rows.push(`<div class="row axis"><span></span><div>${[0, 6, 12, 18, 24].map((h) => `<span>${h}</span>`).join("")}</div></div>`);
-  $("chart").innerHTML = rows.join("");
+function renderCharts(state) {
+  const today = startOfDay(state.now);
+  const week = [1, 2, 3, 4, 5, 6, 7].map((daysAgo) => dayRow(state, daysAgo));
 
-  const from = Math.max(now - 7 * DAY, dataStart);
-  $("total").textContent = `Без світла за 7 днів: ${duration(now - from - onTime(periods, from, now))}`;
+  $("today").innerHTML = dayRow(state, 0) + AXIS;
+  $("today-total").textContent = `Без світла сьогодні: ${duration(offTime(state, today, state.now))}`;
+  $("week").innerHTML = week.join("") + AXIS;
+  $("week-total").textContent = `Без світла за 7 днів: ${duration(offTime(state, startOfDay(state.now, 7), today))}`;
 }
 
 async function load() {
@@ -86,7 +94,7 @@ async function load() {
 
   renderStatus(state);
   renderForecast(state);
-  renderChart(state);
+  renderCharts(state);
 }
 
 load();

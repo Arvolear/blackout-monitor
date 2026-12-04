@@ -4,6 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Світло</title>
+    <meta name="description" content="Чи є зараз світло: статус наживо, графік відключень і прогноз." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nauky77.com/" />
+    <meta property="og:title" content="Світло · nauky77.com" />
+    <meta property="og:description" content="Чи є зараз світло: статус наживо, графік відключень і прогноз." />
+    <meta property="og:image" content="https://nauky77.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
@@ -18,10 +28,15 @@
       </section>
       <p id="forecast" class="card" hidden></p>
       <section class="card">
-        <h2>Останні 7 днів</h2>
-        <div id="chart" class="chart"></div>
-        <p id="total" class="muted"></p>
+        <h2>Сьогодні</h2>
+        <div id="today" class="chart"></div>
+        <p id="today-total" class="muted"></p>
       </section>
+      <details class="card">
+        <summary>Попередні 7 днів</summary>
+        <div id="week" class="chart"></div>
+        <p id="week-total" class="muted"></p>
+      </details>
     </main>
   </body>
 </html>

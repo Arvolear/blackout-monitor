@@ -103,6 +103,39 @@ h2 {
   font-size: 18px;
 }
 
+summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+details[open] summary {
+  margin-bottom: 12px;
+}
+
+details[open] summary::after {
+  transform: rotate(-135deg);
+}
+
 .muted {
   margin-top: 12px;
   color: var(--muted);
