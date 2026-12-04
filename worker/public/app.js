@@ -89,13 +89,20 @@ function renderCharts(state) {
 }
 
 let updatedAt = null;
+let offline = false;
 
-function renderUpdated() {
-  if (updatedAt === null) return;
+function updatedText() {
+  if (offline) return "Немає зв'язку";
+  if (updatedAt === null) return null;
   const seconds = Math.floor((Date.now() - updatedAt) / 1000);
   const ago = seconds < 60 ? `${seconds} с` : `${Math.floor(seconds / 60)} хв`;
-  $("updated").textContent = `Оновлено ${ago} тому ↻`;
-  $("updated").hidden = false;
+  return `Оновлено ${ago} тому`;
+}
+
+function renderUpdated() {
+  const text = updatedText();
+  $("updated").hidden = text === null;
+  if (text) $("updated").textContent = `${text} ↻`;
 }
 
 async function load() {
@@ -108,6 +115,9 @@ async function load() {
     renderForecast(state);
     renderCharts(state);
     updatedAt = Date.now();
+    offline = false;
+  } catch {
+    offline = true;
   } finally {
     $("updated").disabled = false;
     renderUpdated();
