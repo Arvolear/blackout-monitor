@@ -3,7 +3,7 @@ export interface Period {
   end: number;
 }
 
-export const GAP = 90_000;
+export const GAP = 60_000;
 
 const DAY = 86_400_000;
 const STEP = 15 * 60_000;

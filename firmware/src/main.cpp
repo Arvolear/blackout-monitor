@@ -6,9 +6,9 @@
 #include "config.h"
 
 constexpr uint8_t LED = 8;
-constexpr uint32_t BEAT_INTERVAL_MS = 30'000;
+constexpr uint32_t BEAT_INTERVAL_MS = 15'000;
 constexpr uint32_t CONNECT_TIMEOUT_MS = 60'000;
-constexpr uint8_t MAX_FAILURES = 20;
+constexpr uint8_t MAX_FAILURES = 40;
 
 uint8_t failures = 0;
 

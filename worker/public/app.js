@@ -88,14 +88,33 @@ function renderCharts(state) {
   $("week-total").textContent = `Без світла за 7 днів: ${duration(offTime(state, startOfDay(state.now, 7), today))}`;
 }
 
-async function load() {
-  const state = await fetch("/api/state").then((response) => response.json());
-  if (state.on) state.periods.at(-1).end = state.now;
+let updatedAt = null;
 
-  renderStatus(state);
-  renderForecast(state);
-  renderCharts(state);
+function renderUpdated() {
+  if (updatedAt === null) return;
+  const seconds = Math.floor((Date.now() - updatedAt) / 1000);
+  const ago = seconds < 60 ? `${seconds} с` : `${Math.floor(seconds / 60)} хв`;
+  $("updated").textContent = `Оновлено ${ago} тому ↻`;
+  $("updated").hidden = false;
 }
 
+async function load() {
+  $("updated").disabled = true;
+  try {
+    const state = await fetch("/api/state").then((response) => response.json());
+    if (state.on) state.periods.at(-1).end = state.now;
+
+    renderStatus(state);
+    renderForecast(state);
+    renderCharts(state);
+    updatedAt = Date.now();
+  } finally {
+    $("updated").disabled = false;
+    renderUpdated();
+  }
+}
+
+$("updated").addEventListener("click", load);
 load();
-setInterval(load, MINUTE);
+setInterval(load, 30_000);
+setInterval(renderUpdated, 1000);
