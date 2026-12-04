@@ -26,10 +26,13 @@ function startOfDay(at, daysAgo = 0) {
   return day.getTime();
 }
 
+const TITLES = { on: "Світло є", off: "Світла немає", unknown: "Немає даних" };
+
 function renderStatus({ now, on, since }) {
   const known = since !== null;
-  document.body.dataset.state = known ? (on ? "on" : "off") : "unknown";
-  $("title").textContent = known ? (on ? "Світло є" : "Світла немає") : "Немає даних";
+  const state = known ? (on ? "on" : "off") : "unknown";
+  document.body.dataset.state = state;
+  $("title").textContent = TITLES[state];
   $("duration").textContent = known ? `вже ${duration(now - since)}` : "";
   $("since").textContent = known ? `з ${time.format(since)}, ${date.format(since)}` : "";
 }
@@ -88,8 +91,11 @@ function renderCharts(state) {
   $("week-total").textContent = `Без світла за 7 днів: ${duration(offTime(state, startOfDay(state.now, 7), today))}`;
 }
 
+const pill = $("updated");
 let updatedAt = null;
 let offline = false;
+let ticker;
+let nextLoad;
 
 function updatedText() {
   if (offline) return "Немає зв'язку";
@@ -101,12 +107,13 @@ function updatedText() {
 
 function renderUpdated() {
   const text = updatedText();
-  $("updated").hidden = text === null;
-  if (text) $("updated").textContent = `${text} ↻`;
+  pill.hidden = text === null;
+  if (text) pill.textContent = `${text} ↻`;
 }
 
 async function load() {
-  $("updated").disabled = true;
+  clearTimeout(nextLoad);
+  pill.disabled = true;
   try {
     const state = await fetch("/api/state").then((response) => response.json());
     if (state.on) state.periods.at(-1).end = state.now;
@@ -119,12 +126,13 @@ async function load() {
   } catch {
     offline = true;
   } finally {
-    $("updated").disabled = false;
+    pill.disabled = false;
     renderUpdated();
+    clearInterval(ticker);
+    ticker = setInterval(renderUpdated, 1000);
+    nextLoad = setTimeout(load, 30_000);
   }
 }
 
-$("updated").addEventListener("click", load);
+pill.addEventListener("click", load);
 load();
-setInterval(load, 30_000);
-setInterval(renderUpdated, 1000);

@@ -1,12 +1,12 @@
 import { periodsSince, recordBeat } from "./db";
-import { forecast, status } from "./periods";
+import { DAY, forecast, status } from "./periods";
 
 interface Env {
   DB: D1Database;
   BEAT_TOKEN: string;
 }
 
-const HISTORY = 14 * 86_400_000;
+const HISTORY = 14 * DAY;
 
 export default {
   async fetch(request, env): Promise<Response> {
