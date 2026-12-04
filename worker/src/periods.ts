@@ -4,8 +4,8 @@ export interface Period {
 }
 
 export const GAP = 60_000;
+export const DAY = 86_400_000;
 
-const DAY = 86_400_000;
 const STEP = 15 * 60_000;
 const MIN_HISTORY = 3 * DAY;
 const LOOKBACK_DAYS = 14;
