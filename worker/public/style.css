@@ -136,6 +136,12 @@ details[open] summary::after {
   transform: rotate(-135deg);
 }
 
+details ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
+
 .muted {
   margin-top: 12px;
   color: var(--muted);
