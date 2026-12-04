@@ -103,7 +103,20 @@ h2 {
   font-size: 18px;
 }
 
+details.card {
+  padding: 0;
+}
+
+details.card > :not(summary) {
+  margin-inline: 20px;
+}
+
+details.card > :last-child {
+  margin-bottom: 20px;
+}
+
 summary {
+  padding: 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -129,7 +142,7 @@ summary::after {
 }
 
 details[open] summary {
-  margin-bottom: 12px;
+  padding-bottom: 12px;
 }
 
 details[open] summary::after {
@@ -184,4 +197,28 @@ details ul {
 .axis div {
   display: flex;
   justify-content: space-between;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+footer p {
+  max-width: 75%;
+}
+
+footer nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: 16px;
+}
+
+footer a {
+  color: inherit;
 }
