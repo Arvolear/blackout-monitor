@@ -1,15 +1,15 @@
 import { getMeta, lastPeriod, setMeta, type Row } from "./db";
 import type { Env } from "./env";
-import { GAP } from "./periods";
 import { send } from "./telegram";
 
+const ALERT_DELAY = 5 * 60_000;
 const time = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit" });
 
 export async function announceOff(env: Env, now: number) {
   if (await getMeta(env.DB, "maintenance")) return;
 
   const last = await lastPeriod(env.DB);
-  if (!last || now - last.end <= GAP || (await getMeta(env.DB, "announced")) === last.id) return;
+  if (!last || now - last.end <= ALERT_DELAY || (await getMeta(env.DB, "announced")) === last.id) return;
 
   await send(env, `🌑 Світло відсутнє з ${time.format(last.end)} · було ${duration(last.end - last.start)}`);
   await setMeta(env.DB, "announced", last.id);
