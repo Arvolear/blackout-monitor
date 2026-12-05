@@ -37,6 +37,13 @@ function renderStatus({ now, on, since }) {
   $("since").textContent = known ? `з ${time.format(since)}, ${date.format(since)}` : "";
 }
 
+function renderMaintenance() {
+  document.body.dataset.state = "maintenance";
+  $("title").textContent = "Ведуться роботи";
+  $("duration").textContent = "Сайт тимчасово недоступний";
+  $("since").textContent = "";
+}
+
 function renderForecast({ now, on, since, forecast }) {
   const el = $("forecast");
   el.hidden = since === null;
@@ -116,11 +123,14 @@ async function load() {
   pill.disabled = true;
   try {
     const state = await fetch("/api/state").then((response) => response.json());
-    if (state.on) state.periods.at(-1).end = state.now;
-
-    renderStatus(state);
-    renderForecast(state);
-    renderCharts(state);
+    if (state.maintenance) {
+      renderMaintenance();
+    } else {
+      if (state.on) state.periods.at(-1).end = state.now;
+      renderStatus(state);
+      renderForecast(state);
+      renderCharts(state);
+    }
     updatedAt = Date.now();
     offline = false;
   } catch {

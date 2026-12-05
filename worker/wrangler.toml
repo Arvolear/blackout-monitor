@@ -9,6 +9,9 @@ routes = [
   { pattern = "www.<website>", custom_domain = true },
 ]
 
+[triggers]
+crons = ["* * * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "blackout-monitor"

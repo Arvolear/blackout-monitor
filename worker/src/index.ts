@@ -1,31 +1,49 @@
-import { periodsSince, recordBeat } from "./db";
+import { announceMaintenance, announceOff, announceOn } from "./alerts";
+import { getMeta, periodsSince, recordBeat, setMeta } from "./db";
+import type { Env } from "./env";
 import { DAY, forecast, status } from "./periods";
-
-interface Env {
-  DB: D1Database;
-  BEAT_TOKEN: string;
-}
 
 const HISTORY = 14 * DAY;
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (request.method === "POST" && pathname === "/api/beat") return beat(request, env);
+    if (request.method === "POST" && pathname === "/api/beat") return beat(request, env, ctx);
+    if (request.method === "POST" && pathname === "/api/maintenance") return maintenance(request, env);
     if (request.method === "GET" && pathname === "/api/state") return state(env);
     return new Response("Not found", { status: 404 });
   },
+
+  async scheduled(_controller, env) {
+    await announceOff(env, Date.now());
+  },
 } satisfies ExportedHandler<Env>;
 
-async function beat(request: Request, env: Env) {
-  if (!env.BEAT_TOKEN || request.headers.get("Authorization") !== `Bearer ${env.BEAT_TOKEN}`) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-  await recordBeat(env.DB, Date.now());
+function authorized(request: Request, env: Env) {
+  return !!env.BEAT_TOKEN && request.headers.get("Authorization") === `Bearer ${env.BEAT_TOKEN}`;
+}
+
+async function beat(request: Request, env: Env, ctx: ExecutionContext) {
+  if (!authorized(request, env)) return new Response("Unauthorized", { status: 401 });
+
+  const now = Date.now();
+  const previous = await recordBeat(env.DB, now);
+  if (previous) ctx.waitUntil(announceOn(env, previous, now));
+  return new Response(null, { status: 204 });
+}
+
+async function maintenance(request: Request, env: Env) {
+  if (!authorized(request, env)) return new Response("Unauthorized", { status: 401 });
+
+  const on = (await request.text()) === "on";
+  await setMeta(env.DB, "maintenance", Number(on));
+  await announceMaintenance(env, on);
   return new Response(null, { status: 204 });
 }
 
 async function state(env: Env) {
+  if (await getMeta(env.DB, "maintenance")) return Response.json({ maintenance: true });
+
   const now = Date.now();
   const periods = await periodsSince(env.DB, now - HISTORY);
   return Response.json({ now, ...status(periods, now), periods, forecast: forecast(periods, now) });

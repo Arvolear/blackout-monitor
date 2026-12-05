@@ -117,6 +117,10 @@ h1 {
   cursor: progress;
 }
 
+[data-state="maintenance"] main > :not(.status, footer) {
+  display: none;
+}
+
 .card {
   padding: 20px;
   border-radius: 16px;
