@@ -11,6 +11,7 @@ export default {
     if (request.method === "POST" && pathname === "/api/beat") return beat(request, env, ctx);
     if (request.method === "POST" && pathname === "/api/maintenance") return maintenance(request, env);
     if (request.method === "GET" && pathname === "/api/state") return state(env);
+    if (request.method === "GET" && pathname === "/") return page(request, env);
     return new Response("Not found", { status: 404 });
   },
 
@@ -39,6 +40,15 @@ async function maintenance(request: Request, env: Env) {
   await setMeta(env.DB, "maintenance", Number(on));
   await announceMaintenance(env, on);
   return new Response(null, { status: 204 });
+}
+
+async function page(request: Request, env: Env) {
+  const values = { website: env.WEBSITE, channel: env.CHANNEL, github: env.GITHUB };
+  const html = await (await env.ASSETS.fetch(request)).text();
+  return new Response(
+    html.replace(/<(website|channel|github)>/g, (_, name: keyof typeof values) => values[name]),
+    { headers: { "Content-Type": "text/html; charset=utf-8" } },
+  );
 }
 
 async function state(env: Env) {

@@ -1,13 +1,18 @@
 name = "blackout-monitor"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
-assets = { directory = "./public" }
-workers_dev = true
+assets = { directory = "./public", binding = "ASSETS", run_worker_first = ["/"] }
+workers_dev = false
 preview_urls = false
 routes = [
   { pattern = "<website>", custom_domain = true },
   { pattern = "www.<website>", custom_domain = true },
 ]
+
+[vars]
+WEBSITE = "<website>"
+CHANNEL = "<channel>"
+GITHUB = "<github>"
 
 [triggers]
 crons = ["* * * * *"]
@@ -15,4 +20,4 @@ crons = ["* * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "blackout-monitor"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "<database-id>"

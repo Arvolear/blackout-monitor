@@ -4,3 +4,4 @@ node_modules/
 .pio/
 .claude/
 firmware/src/config.h
+worker/wrangler.toml

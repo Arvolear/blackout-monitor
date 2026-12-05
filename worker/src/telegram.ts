@@ -6,7 +6,7 @@ export async function send(env: Env, text: string) {
   const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT, text }),
+    body: JSON.stringify({ chat_id: `@${env.CHANNEL}`, text }),
   });
   if (!response.ok) throw new Error(`Telegram ${response.status}: ${await response.text()}`);
 }
