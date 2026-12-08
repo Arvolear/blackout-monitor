@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { forecast, GAP, status } from "../src/periods";
 
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
 describe("status", () => {
   it("has no data without periods", () => {
@@ -16,25 +16,41 @@ describe("status", () => {
   it("is off after the gap", () => {
     expect(status([{ start: 0, end: 1000 }], 1001 + GAP)).toEqual({ on: false, since: 1000 });
   });
+
+  it("ignores blips", () => {
+    const periods = [
+      { start: 0, end: 5 * HOUR },
+      { start: 5 * HOUR + 2 * MINUTE, end: 8 * HOUR },
+    ];
+    expect(status(periods, 8 * HOUR)).toEqual({ on: true, since: 0 });
+  });
 });
 
 describe("forecast", () => {
-  const now = 10 * DAY + 12 * HOUR;
-  const daily = Array.from({ length: 11 }, (_, day) => ({
-    start: (day - 1) * DAY + 22 * HOUR,
-    end: Math.min(day * DAY + 18 * HOUR, now),
-  }));
+  const periods = [
+    { start: 0, end: 10 * HOUR },
+    { start: 16 * HOUR, end: 28 * HOUR },
+    { start: 28 * HOUR + 2 * MINUTE, end: 30 * HOUR },
+    { start: 35 * HOUR, end: 43 * HOUR },
+  ];
 
-  it("needs enough history", () => {
-    expect(forecast([{ start: now - 2 * DAY, end: now }], now)).toBeNull();
+  it("predicts the outage after a typical stretch with light", () => {
+    expect(forecast(periods, 43 * HOUR)).toEqual({ at: 49 * HOUR });
   });
 
-  it("predicts the daily outage", () => {
-    expect(forecast(daily, now)).toEqual({ at: 10 * DAY + 18 * HOUR + 15 * 60_000, chance: 1 });
+  it("predicts the light after a typical outage", () => {
+    expect(forecast(periods, 44 * HOUR)).toEqual({ at: 49 * HOUR });
   });
 
-  it("predicts the power coming back", () => {
-    const off = daily.slice(0, -1);
-    expect(forecast(off, 9 * DAY + 20 * HOUR)).toEqual({ at: 9 * DAY + 22 * HOUR, chance: 1 });
+  it("needs a past outage", () => {
+    expect(forecast(periods.slice(0, 1), 11 * HOUR)).toBeNull();
+  });
+
+  it("waits out blips", () => {
+    expect(forecast(periods, 43 * HOUR + 3 * MINUTE)).toBeNull();
+  });
+
+  it("needs a longer past stretch", () => {
+    expect(forecast(periods.slice(0, 2), 27 * HOUR)).toBeNull();
   });
 });

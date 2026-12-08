@@ -4,7 +4,7 @@ export interface Row extends Period {
   id: number;
 }
 
-export function lastPeriod(db: D1Database) {
+function lastPeriod(db: D1Database) {
   return db.prepare('SELECT id, start_at AS start, end_at AS "end" FROM periods ORDER BY id DESC LIMIT 1').first<Row>();
 }
 
@@ -20,9 +20,9 @@ export async function recordBeat(db: D1Database, now: number) {
 
 export async function periodsSince(db: D1Database, from: number) {
   const { results } = await db
-    .prepare('SELECT start_at AS start, end_at AS "end" FROM periods WHERE end_at >= ? ORDER BY start_at')
+    .prepare('SELECT id, start_at AS start, end_at AS "end" FROM periods WHERE end_at >= ? ORDER BY start_at')
     .bind(from)
-    .all<Period>();
+    .all<Row>();
   return results;
 }
 

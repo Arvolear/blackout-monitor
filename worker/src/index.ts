@@ -1,9 +1,7 @@
 import { announceMaintenance, announceOff, announceOn } from "./alerts";
 import { getMeta, periodsSince, recordBeat, setMeta } from "./db";
 import type { Env } from "./env";
-import { DAY, forecast, status } from "./periods";
-
-const HISTORY = 14 * DAY;
+import { forecast, HISTORY, status } from "./periods";
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {

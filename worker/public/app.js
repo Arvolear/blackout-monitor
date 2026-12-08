@@ -1,6 +1,5 @@
 const MINUTE = 60_000;
 const DAY = 1440 * MINUTE;
-const MIN_HISTORY = 3 * DAY;
 
 const time = new Intl.DateTimeFormat("uk-UA", { hour: "2-digit", minute: "2-digit" });
 const date = new Intl.DateTimeFormat("uk-UA", { day: "2-digit", month: "2-digit" });
@@ -49,14 +48,12 @@ function renderForecast({ now, on, since, forecast }) {
   el.hidden = since === null;
 
   if (!forecast) {
-    el.textContent = `Прогноз з'явиться після ${MIN_HISTORY / DAY} днів спостережень`;
-  } else if (forecast.at === null) {
-    el.textContent = on ? "Найближчу добу відключень не очікується" : "Найближчу добу увімкнення не очікується";
-  } else {
-    const day = startOfDay(forecast.at) === startOfDay(now) ? "" : "завтра ";
-    const event = on ? "вимкнення" : "увімкнення";
-    el.textContent = `Орієнтовне ${event} ${day}о ${time.format(forecast.at)} · ${Math.round(forecast.chance * 100)}%`;
+    el.textContent = "Прогноз поки недоступний";
+    return;
   }
+  const days = Math.round((startOfDay(forecast.at) - startOfDay(now)) / DAY);
+  const day = days === 0 ? "" : days === 1 ? "завтра " : `${date.format(forecast.at)} `;
+  el.textContent = `Орієнтовне ${on ? "вимкнення" : "увімкнення"} ${day}о ${time.format(forecast.at)}`;
 }
 
 function bar(className, from, to, dayStart) {

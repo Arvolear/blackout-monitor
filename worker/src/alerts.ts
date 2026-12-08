@@ -1,17 +1,19 @@
-import { getMeta, lastPeriod, setMeta, type Row } from "./db";
+import { getMeta, periodsSince, setMeta, type Row } from "./db";
 import type { Env } from "./env";
+import { BLIP, HISTORY, merge } from "./periods";
 import { send } from "./telegram";
 
-const ALERT_DELAY = 5 * 60_000;
 const time = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit" });
 
 export async function announceOff(env: Env, now: number) {
   if (await getMeta(env.DB, "maintenance")) return;
 
-  const last = await lastPeriod(env.DB);
-  if (!last || now - last.end <= ALERT_DELAY || (await getMeta(env.DB, "announced")) === last.id) return;
+  const periods = await periodsSince(env.DB, now - HISTORY);
+  const last = periods.at(-1);
+  if (!last || now - last.end <= BLIP || (await getMeta(env.DB, "announced")) === last.id) return;
 
-  await send(env, `🌑 Світло відсутнє з ${time.format(last.end)} · було ${duration(last.end - last.start)}`);
+  const since = merge(periods).at(-1)!.start;
+  await send(env, `🌑 Світло відсутнє з ${time.format(last.end)} · було ${duration(last.end - since)}`);
   await setMeta(env.DB, "announced", last.id);
 }
 
