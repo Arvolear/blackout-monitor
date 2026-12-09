@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { forecast, GAP, status } from "../src/periods";
+import { BLIP, forecast, GAP, status } from "../src/periods";
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
+const HOUR = 3_600_000;
 
 describe("status", () => {
   it("has no data without periods", () => {
@@ -20,7 +19,7 @@ describe("status", () => {
   it("ignores blips", () => {
     const periods = [
       { start: 0, end: 5 * HOUR },
-      { start: 5 * HOUR + 2 * MINUTE, end: 8 * HOUR },
+      { start: 5 * HOUR + BLIP, end: 8 * HOUR },
     ];
     expect(status(periods, 8 * HOUR)).toEqual({ on: true, since: 0 });
   });
@@ -30,7 +29,7 @@ describe("forecast", () => {
   const periods = [
     { start: 0, end: 10 * HOUR },
     { start: 16 * HOUR, end: 28 * HOUR },
-    { start: 28 * HOUR + 2 * MINUTE, end: 30 * HOUR },
+    { start: 28 * HOUR + BLIP, end: 30 * HOUR },
     { start: 35 * HOUR, end: 43 * HOUR },
   ];
 
@@ -47,7 +46,7 @@ describe("forecast", () => {
   });
 
   it("waits out blips", () => {
-    expect(forecast(periods, 43 * HOUR + 3 * MINUTE)).toBeNull();
+    expect(forecast(periods, 43 * HOUR + BLIP)).toBeNull();
   });
 
   it("needs a longer past stretch", () => {

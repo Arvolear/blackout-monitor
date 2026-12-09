@@ -4,7 +4,7 @@ export interface Period {
 }
 
 export const GAP = 60_000;
-export const BLIP = 5 * 60_000;
+export const BLIP = 2 * 60_000;
 export const DAY = 86_400_000;
 export const HISTORY = 14 * DAY;
 
