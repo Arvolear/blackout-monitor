@@ -13,6 +13,8 @@ constexpr uint8_t MAX_FAILURES = 40;
 uint8_t failures = 0;
 uint8_t reconnects = 0;
 int lastError = 0;
+uint32_t lastMs = 0;
+bool lastDns = true;
 
 void blink(uint8_t times, uint16_t ms) {
   for (uint8_t i = 0; i < times; i++) {
@@ -37,11 +39,20 @@ void connect() {
 
 String report() {
   if (!failures) return "";
-  return "missed=" + String(failures) + " error=" + String(lastError) + " reconnects=" + String(reconnects) +
-         " rssi=" + String(WiFi.RSSI());
+  return "missed=" + String(failures) + " error=" + String(lastError) + " ms=" + String(lastMs) +
+         " dns=" + (lastDns ? "ok" : "fail") + " reconnects=" + String(reconnects) + " rssi=" + String(WiFi.RSSI());
+}
+
+bool resolves() {
+  String url = BEAT_URL;
+  IPAddress ip;
+  return WiFi.hostByName(url.substring(8, url.indexOf('/', 8)).c_str(), ip) == 1;
 }
 
 int beat() {
+  WiFi.STA.dnsIP(0, IPAddress(1, 1, 1, 1));
+  WiFi.STA.dnsIP(1, IPAddress(1, 0, 0, 1));
+
   WiFiClientSecure client;
   client.setInsecure();
 
@@ -69,6 +80,7 @@ void loop() {
     connect();
   }
 
+  uint32_t start = millis();
   int code = beat();
   if (code == 204) {
     failures = 0;
@@ -76,6 +88,8 @@ void loop() {
     blink(1, 50);
   } else {
     lastError = code;
+    lastMs = millis() - start;
+    lastDns = resolves();
     if (++failures >= MAX_FAILURES) ESP.restart();
     blink(5, 100);
   }
