@@ -25,6 +25,9 @@ function authorized(request: Request, env: Env) {
 async function beat(request: Request, env: Env, ctx: ExecutionContext) {
   if (!authorized(request, env)) return new Response("Unauthorized", { status: 401 });
 
+  const report = await request.text();
+  if (report) console.log(report);
+
   const now = Date.now();
   const previous = await recordBeat(env.DB, now);
   if (previous) ctx.waitUntil(announceOn(env, previous, now));

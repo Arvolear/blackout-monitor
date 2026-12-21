@@ -11,6 +11,8 @@ constexpr uint32_t CONNECT_TIMEOUT_MS = 60'000;
 constexpr uint8_t MAX_FAILURES = 40;
 
 uint8_t failures = 0;
+uint8_t reconnects = 0;
+int lastError = 0;
 
 void blink(uint8_t times, uint16_t ms) {
   for (uint8_t i = 0; i < times; i++) {
@@ -33,18 +35,24 @@ void connect() {
   Serial.printf("Connected to %s, IP %s\n", WIFI_SSID, WiFi.localIP().toString().c_str());
 }
 
-bool beat() {
+String report() {
+  if (!failures) return "";
+  return "missed=" + String(failures) + " error=" + String(lastError) + " reconnects=" + String(reconnects) +
+         " rssi=" + String(WiFi.RSSI());
+}
+
+int beat() {
   WiFiClientSecure client;
   client.setInsecure();
 
   HTTPClient http;
   http.begin(client, BEAT_URL);
   http.addHeader("Authorization", "Bearer " BEAT_TOKEN);
-  int code = http.POST("");
+  int code = http.POST(report());
   http.end();
 
   Serial.printf("Beat: %d\n", code);
-  return code == 204;
+  return code;
 }
 
 void setup() {
@@ -56,12 +64,18 @@ void setup() {
 }
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED) connect();
+  if (WiFi.status() != WL_CONNECTED) {
+    reconnects++;
+    connect();
+  }
 
-  if (beat()) {
+  int code = beat();
+  if (code == 204) {
     failures = 0;
+    reconnects = 0;
     blink(1, 50);
   } else {
+    lastError = code;
     if (++failures >= MAX_FAILURES) ESP.restart();
     blink(5, 100);
   }
